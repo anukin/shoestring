@@ -59,6 +59,13 @@ is summarised by iteration in [docs/history.md](docs/history.md).
 
 ### Changed
 
+- Source installs now use the same provider usage observers for scheduled
+  wakeups and handoffs as releases. The source web UI has a private endpoint
+  secret and checks browser origins.
+- CI runs on Apple silicon with macOS 15. The first-run guide includes a
+  disposable calculator repository and describes when planning uses your
+  account, how grants work and which workers have network access.
+
 - `PRODUCT.md` and the iteration-14 milestone status reflect the current
   product (Teams, Sessions and Lessons pages; implemented coordinator work).
 

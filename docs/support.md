@@ -10,7 +10,7 @@ page and another document disagree, this page and
 
 | Platform | Status |
 | --- | --- |
-| macOS on Apple silicon (arm64), recent major version | **Supported.** Development, CI (`macos-14`) and release builds target it. |
+| macOS on Apple silicon (arm64), recent major version | **Supported.** Development, CI (`macos-15`) and release builds target it. |
 | macOS on Intel | Not supported. The release build refuses it. |
 | Linux | Not supported. The service and test suite may run, but worker and check sandboxing rely on macOS `sandbox-exec`, so checks refuse to run. |
 | Windows | Not supported. |
@@ -57,7 +57,7 @@ or are off by default. **Not yet** means not available.
 | Step-by-step `goals`, `plans`, `execution` commands | Available | [Plan review](cli-plan-review.md), [execution](cli-execution.md) |
 | Sandboxed workers in private worktrees | Available | macOS only |
 | Sandboxed checks (`--test`, `--gate`, project gates) | Available | macOS only; no network inside checks |
-| Usage readings and admission reserves | Available | Claude and Codex report usage; opencode never does, so it always asks |
+| Usage readings and admission reserves | Available | Codex can admit work on a fresh reading. Claude readings alone cannot admit work. opencode has no reading. Unreadable usage requires confirmation or a grant pre-approval |
 | `shoestring chat` with the native chat screen | Available | [Coordinator guide](coordinator.md) |
 | Grants, EXPLORE / IMPLEMENT / REVIEW dispatches, `wait`, `runs` | Available | |
 | Chained dispatches (`--after`) and batches (`--tasks`) | Available | |

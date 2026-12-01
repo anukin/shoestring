@@ -282,7 +282,7 @@ defmodule Shoestring.CLI.MainTest do
       assert run(["do", @request, "--json"], cwd: c.repo) == 3
       {[json], stderr} = output()
       assert %{"goal_id" => goal_id, "state" => "declined"} = Jason.decode!(json)
-      assert Enum.any?(stderr, &String.starts_with?(&1, "Not approved; nothing runs."))
+      assert Enum.any?(stderr, &String.starts_with?(&1, "Plan declined."))
       assert Repo.all(Oban.Job) == []
       assert {:ok, _} = Ecto.UUID.cast(goal_id)
     end

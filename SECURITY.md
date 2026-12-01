@@ -60,12 +60,14 @@ that local user account. Everything below follows from that.
   that are not from a loopback address, that name a non-local `Host` (DNS
   rebinding), or that carry a foreign `Origin` (a web page on another site),
   and require a bearer or per-session token.
-- **Your checkout is never modified** by Shoestring or its workers. Workers
-  write only to private worktrees outside it.
-- **Workers are sandboxed** on macOS: they write only their own worktree and
-  private Git storage, cannot read the rest of your home folder, and have no
-  network unless an agent's settings allow specific hosts (Claude) or all
-  hosts (Codex). opencode workers run with a fixed profile.
+- **Repository changes** are made in private worktrees. You decide which
+  commits to bring back into your checkout. Granting access to additional
+  folders or approving a command outside the sandbox widens that boundary.
+- **Worker networking** depends on the CLI. Claude worker commands can
+  reach hosts you allow. Codex command networking is off by default and can
+  be enabled for all hosts. opencode's fixed macOS profile permits network
+  access for the worker and its children, and lets it write its own data,
+  state and cache directories. [opencode isolation](docs/opencode-worker.md#isolation)
 - **Checks are sandboxed** separately: no outbound connections, writes only to
   the worktree and a temporary directory, a minimal environment.
 - **Grants bound coordinators.** A coordinator can dispatch only the models,

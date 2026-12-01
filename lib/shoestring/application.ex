@@ -10,7 +10,8 @@ defmodule Shoestring.Application do
     Shoestring.State.ensure_writable_root!()
     Shoestring.State.configure_repo!()
 
-    if Application.get_env(:shoestring, :environment) == :prod do
+    # Initialize after runtime config so release evaluation never serializes the secret.
+    if Application.get_env(:shoestring, :environment) in [:dev, :prod] do
       secret =
         Shoestring.Release.Bootstrap.endpoint_secret!(
           Shoestring.State.root(),

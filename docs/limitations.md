@@ -20,8 +20,8 @@ with the details.
   [SECURITY.md](../SECURITY.md).
 - **`--external` coordinators are not sandboxed by Shoestring.** With
   `shoestring chat --external` the coordinator is your own CLI session under
-  its own permission prompts. Shoestring's guarantee that your checkout is
-  never changed covers Shoestring and its workers, not that CLI.
+  its own permission prompts. That CLI has whatever checkout access you
+  give it.
 - **EXTERNAL work is not sandboxed by Shoestring.** An EXTERNAL dispatch's
   work happens outside Shoestring, done by you or a program you drive (a
   desktop app, a signed-in browser). The worktree, the checks, the clock and
@@ -29,6 +29,9 @@ with the details.
   operator's. Shoestring records your checkout's `HEAD` and status before and
   after and reports a change, but it cannot prevent one. See
   [EXTERNAL dispatches](coordinator.md#external-dispatches-iteration-20).
+- **opencode workers have network access.** The fixed macOS profile permits
+  network access for the worker and its commands. It also permits access to
+  opencode's own directories. [opencode isolation](opencode-worker.md#isolation)
 - **Allowing an ask grants real access.** "Allow once" runs that one command
   outside the sandbox with your full file access (a Claude command also
   gets the network). See [asks](coordinator.md#teams-and-agents-iteration-16).

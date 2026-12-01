@@ -15,7 +15,7 @@ defmodule Shoestring.Cobbler.WakeupWorker do
   tests; arity 1 scoped or arity 0 legacy), or an MFA tuple
   `{module, fun, args}` applied at perform time with the run/decision-derived
   `%{provider_id:, scope:}` scoping map appended to `args`.
-  Production config (`config/runtime.exs`, `:prod` only) points at
+  Development and production config (`config/runtime.exs`) point at
   `{Shoestring.Cobbler.WakeupObserve, :observe, []}`, which re-probes
   through the real Observatory ledger scoped to the wake's provider/scope
   (never another provider's snapshot). Without either shape the attempt

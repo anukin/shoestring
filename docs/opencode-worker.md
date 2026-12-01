@@ -42,8 +42,8 @@ Web Settings exposes the same saved model catalog and explicit enable action.
 ## Capacity
 
 opencode reports no remaining allowance without inference, so its capacity is
-always unknown and every opencode task asks for the usual confirmation
-(`follow` prompts for it). opencode runs never become calibration examples.
+always unknown. Confirm the task when `follow` prompts, or authorize a limited
+number of unread-usage dispatches in the coordinator's grant. opencode runs never become calibration examples.
 
 An `openai/…` model uses the same ChatGPT subscription as Codex, and Shoestring
 cannot see that use. While a Codex collection window is open, an opencode task

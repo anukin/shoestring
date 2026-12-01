@@ -89,30 +89,16 @@ if config_env() in [:dev, :prod] do
   # Both supported UI environments deliver admitted runs through the durable
   # worker. Test keeps explicit effect injection and the unconfigured default.
   config :shoestring, :dispatch_effect, Shoestring.Harness.Dispatch.ElfEffect
+
+  # Wakeup and handoff deliveries re-observe capacity through the Observatory.
+  # Handoffs scope the observation to the receiving provider. Test workers keep
+  # explicit observation injection and fail closed without it.
+  observer = {Shoestring.Cobbler.WakeupObserve, :observe, []}
+  config :shoestring, :wakeup_observe, observer
+  config :shoestring, :handoff_observe, observer
 end
 
 if config_env() == :prod do
-  # Production wake probe (loop-closure I4, P1): Oban `wakeup`-queue
-  # deliveries re-observe capacity through the real Observatory ledger via
-  # `Shoestring.Cobbler.WakeupObserve.observe/0`. Stored as an MFA tuple so
-  # config evaluation never captures a fun. Test and dev keep explicit
-  # `:observe` injection; the worker fails closed (`missing_observe_fun`)
-  # when nothing is configured.
-  config :shoestring, :wakeup_observe, {Shoestring.Cobbler.WakeupObserve, :observe, []}
-
-  # Production RECEIVER probe for cross-provider handoff: `handoff`-queue
-  # deliveries observe the target provider's capacity through the same
-  # Observatory ledger, scoped to the receiver's provider/scope, before any
-  # admission decision is recorded. Same MFA shape and same fail-closed
-  # default (`missing_observe_fun`) as the wake probe.
-  config :shoestring, :handoff_observe, {Shoestring.Cobbler.WakeupObserve, :observe, []}
-
-  # Application startup initializes a private persistent fallback. Eval/doctor
-  # remain usable before initialization and never need a placeholder secret.
-  # Read overrides only in application/bootstrap code, after runtime config
-  # evaluation, so a release's generated sys.config never caches the secret.
-  secret_key_base = nil
-
   if present_env.("SHOESTRING_AUTOMATION") == "off" do
     config :shoestring, :capacity_monitors, claude: [enabled: false], codex: [enabled: false]
     config :shoestring, Oban, queues: false, plugins: false
@@ -150,6 +136,5 @@ if config_env() == :prod do
 
   config :shoestring, ShoestringWeb.Endpoint,
     url: [host: host, port: port, scheme: "http"],
-    http: [ip: bind_ip, port: port],
-    secret_key_base: secret_key_base
+    http: [ip: bind_ip, port: port]
 end
