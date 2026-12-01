@@ -1,18 +1,22 @@
 # Shoestring
 
-Shoestring lets you hand coding work to agent CLIs you already use — Claude
-Code, Codex and opencode — without handing them your repository or your
-usage limits.
+Shoestring runs coding tasks on your Mac using Claude Code, Codex or opencode.
+With `shoestring do`, Claude uses a planning call to draft the work. You
+approve the plan, a worker makes its changes in a private Git worktree, and
+Shoestring runs your checks on the resulting commit. You inspect the diff
+and decide whether to merge it.
 
-You describe the work. Shoestring has an agent plan it, asks you before
-anything runs, runs each task as a sandboxed worker in a private copy of your
-repository, checks the result with the tests you name, optionally has a model
-from another vendor review it, and gives you a verified commit to merge. Your
-checkout is never changed, every step is recorded, and nothing is spent
-beyond the allowance you grant.
+For example, a recorded run fixed a Python calculator and printed:
 
-It runs on your own machine. It brings no model and no API key of its own: it
-drives the CLIs you have installed and signed in to.
+```text
+Task fix-add: accepted at f47ae6ee6f2b.
+All checks passed at f47ae6ee6f2b.
+```
+
+The final check ran two tests. The original checkout still held the
+unimplemented function until the operator fetched and merged the commit.
+[See the recorded run](plans/evidence/07a-cli-work-loop/README.md#attempt-2-plan-edit-approve-sandboxed-elf-result-passed)
+or [try the same task](docs/getting-started.md#6-run-your-first-task).
 
 ![The Sessions page: a coordinator session with a held dispatch waiting for you](docs/images/session.png)
 
@@ -24,28 +28,33 @@ drives the CLIs you have installed and signed in to.
 
 ## Why use it
 
-- **Your checkout stays yours.** Workers write only to their own Git worktree
-  outside your repository. You take the result with `git fetch` and
-  `git merge`, when you choose.
-- **Workers are sandboxed.** A worker cannot read the rest of your home
-  folder or reach the network unless you allow it, and when it needs to run
-  a command outside its sandbox it asks you first.
-- **Checks decide, not the agent.** A task is accepted only when the checks
-  you named pass on its commit. Optional cross-review sends the diff to a
-  model from another vendor before acceptance.
-- **Shared limits are respected.** Shoestring reads each provider's
-  remaining subscription usage, keeps a reserve, and asks you when it cannot
-  tell. A grant caps how many tasks, how much time and which models a
-  coordinator may use.
-- **Nothing is lost.** Goals, plans, runs, checks and reviews are recorded in
-  a local SQLite database and survive restarts, crashes and provider changes.
+- **Inspect changes before merging.** Workers make repository changes in a
+  private worktree. Shoestring prints the commit and the Git commands to
+  bring it into your checkout.
+- **Choose worker permissions.** Claude worker commands can reach hosts you
+  allow. Codex command networking is off by default and can be enabled for
+  all hosts. opencode's fixed sandbox allows network access by default.
+  Claude and Codex workers can ask for permission to run a command outside
+  their sandbox. [Worker permissions](docs/coordinator.md#teams-and-agents-iteration-16)
+- **Run your own checks.** Shoestring runs the required checks on the commit
+  it offers you. Optional cross-review sends the diff to a model from another
+  vendor before acceptance.
+- **Decide when to use a subscription.** Shoestring checks available usage
+  readings and defers work when a reserve is breached. Claude's readings
+  can defer a task but cannot authorize it alone. opencode reports no
+  remaining allowance. You can confirm a task with unreadable usage or give
+  a coordinator a limited number of pre-approvals. Grants also limit models,
+  dispatch counts and time. Your provider determines charges.
+- **Keep the work history.** Goals, plans, runs, checks and reviews are
+  recorded in local SQLite. After a restart you can inspect the record,
+  including interrupted runs.
 
 ## Two ways to work
 
 | | `shoestring do` | `shoestring chat` |
 | --- | --- | --- |
 | You give it | one request in plain words | a conversation |
-| Who plans | Claude drafts a plan; you approve it before anything runs | a coordinator agent (Claude Code, Codex or opencode) that splits work into dispatches |
+| Who plans | Claude drafts a plan for you to approve before workers start | a coordinator agent (Claude Code, Codex or opencode) that splits work into dispatches |
 | What runs | that plan's tasks, one goal at a time | EXPLORE (read-only questions), IMPLEMENT and REVIEW dispatches, within a grant you set |
 | Best for | a single, well-defined change | larger work, investigation, several tasks, mixing vendors |
 
@@ -71,16 +80,18 @@ git clone https://github.com/anukin/shoestring.git
 cd shoestring
 mix setup
 mix chat_client.check                   # builds the terminal chat screen
-ln -s "$PWD/bin/shoestring" /usr/local/bin/shoestring
+ln -s "$PWD/bin/shoestring" /opt/homebrew/bin/shoestring
 shoestring setup                        # check agent CLIs, choose the default agent
 mix phx.server                          # leave running; UI at http://localhost:4000
 ```
 
-Then, in another terminal:
+Then, open a second terminal in the Shoestring checkout. This creates a new
+calculator repository with two failing tests and starts a real planning call
+using your signed-in Claude Code CLI after any required usage confirmation:
 
 ```sh
-cd ~/code/my-project                    # a clean Git repository
-shoestring do "make add() return the sum of its arguments" --test test/test_calc.py
+demo=$(sh tools/examples/calculator.sh) && cd "$demo" &&
+  shoestring do "make add() return the sum of its arguments" --test test/test_calc.py
 ```
 
 ## The web UI

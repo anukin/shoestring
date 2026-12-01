@@ -2,8 +2,8 @@
 
 `shoestring do` takes a request in plain words and carries it through the same
 recorded steps as the step-by-step commands: goal, plan, approval, execution,
-verification and result. It is not a chat agent. You approve the plan before
-anything runs, and you take the result into your repository yourself.
+verification and result. It is not a chat agent. Claude uses a planner call to draft the plan. You approve the draft before
+workers start, and you take the result into your repository yourself.
 
 ## One-time setup
 
@@ -47,7 +47,7 @@ checkout's code and state:
 
 ```sh
 # 1. Put the wrapper on your PATH.
-ln -s "$PWD/bin/shoestring" /usr/local/bin/shoestring   # or add bin/ to PATH
+ln -s "$PWD/bin/shoestring" /opt/homebrew/bin/shoestring   # or add bin/ to PATH
 
 # 2. Check the agent CLIs, record their models and choose the default agent.
 #    New Claude and Codex models are enabled; enable opencode ones yourself
@@ -59,8 +59,8 @@ mix phx.server
 ```
 
 To run tasks through opencode instead, see [opencode worker](opencode-worker.md):
-the worker becomes `opencode:PROVIDER/MODEL` and the coordinator stays Claude or
-Codex.
+the worker becomes `opencode:PROVIDER/MODEL`. Keep a Claude Coordinator
+for the `do` planner.
 
 `do` refuses to queue work unless the service it reaches reports the same
 database it uses (`/health` carries a fingerprint of the database path), so
@@ -93,8 +93,9 @@ shoestring do "add retry with backoff to the HTTP client" --test test/test_http.
    stops (the goal and draft stay recorded), `e` writes it to a file for you to
    edit and submits your edit as a new revision.
 4. **Run.** The service admits each task against capacity and runs a
-   sandboxed Claude Elf in a private copy: writes only to that copy, no home
-   reads beyond it, no network for its shell, no permission bypass. The checks
+   sandboxed worker in a private copy of the repository. Claude and Codex
+   restrict command networking by default. opencode's fixed profile allows
+   networking. See [worker permissions](coordinator.md#teams-and-agents-iteration-16). The checks
    then run in a macOS sandbox of their own (see Limits). Ctrl-C detaches; the
    work keeps running. `shoestring follow GOAL` re-attaches.
 5. **Waits.** If a task is held because capacity cannot be confirmed, you are

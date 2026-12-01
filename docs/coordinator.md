@@ -186,11 +186,11 @@ dispatch of that job on that model, however it is named; asking for more is
 refused and the coordinator is told to ask you. A session started before
 keeps working without a team: its dispatches name a worker.
 
-**Permissions beyond the sandbox.** Every worker runs sandboxed: it writes
-only its own worktree and private Git storage, cannot read the rest of your
-home folder, and has no network. On an Implementer's page (Agents → Edit)
-you may add folders it may also read, folders it may also read and write,
-and network hosts, one per line. Your home folder itself, anything above it
+**Permissions beyond the sandbox.** Workers edit repository files in private worktrees. Claude
+and Codex restrict command networking by default. On an Implementer's page
+(Agents → Edit) you can add folders and configure network access for those
+two CLIs. opencode's fixed sandbox permits networking and access to its own
+configuration, data, state and cache directories. Your home folder itself, anything above it
 and Shoestring's own state are refused. A session records them with its
 team when it starts, so later edits reach new sessions only.
 
@@ -198,7 +198,7 @@ team when it starts, so later edits reach new sessions only.
 | --- | --- | --- |
 | Claude | added to its sandbox's read and write lists | the hosts you list (`github.com`, `*.npmjs.org`) |
 | Codex | added to the run's permission profile | all or nothing: `*` turns it on for every host |
-| opencode | fixed; nothing can be added | fixed |
+| opencode | [fixed filesystem policy](opencode-worker.md#isolation) | enabled for the worker process and its children |
 
 Codex cannot limit its network to some hosts (a host list let every host
 through, checked offline with Codex 0.166.0), so the page only takes `*`

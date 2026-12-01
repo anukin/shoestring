@@ -57,7 +57,7 @@ or are off by default. **Not yet** means not available.
 | Step-by-step `goals`, `plans`, `execution` commands | Available | [Plan review](cli-plan-review.md), [execution](cli-execution.md) |
 | Sandboxed workers in private worktrees | Available | macOS only |
 | Sandboxed checks (`--test`, `--gate`, project gates) | Available | macOS only; no network inside checks |
-| Usage readings and admission reserves | Available | Claude and Codex report usage; opencode never does, so it always asks |
+| Usage readings and admission reserves | Available | Codex can admit work on a fresh reading. Claude readings alone cannot admit work. opencode has no reading. Unreadable usage requires confirmation or a grant pre-approval |
 | `shoestring chat` with the native chat screen | Available | [Coordinator guide](coordinator.md) |
 | Grants, EXPLORE / IMPLEMENT / REVIEW dispatches, `wait`, `runs` | Available | |
 | Chained dispatches (`--after`) and batches (`--tasks`) | Available | |
