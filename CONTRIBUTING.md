@@ -81,7 +81,7 @@ It runs, in order: `mix format --check-formatted`,
 `cargo test` for each native program), `mix test.partitioned` (the ExUnit
 suite as 16 partitions, 8 at a time), and the Node tests
 (`mix gate_0a.node_test`, `mix ui.node_test`). CI runs the same gate on
-`macos-14`, then builds a production release.
+`macos-15`, then builds a production release.
 
 While iterating, run only what you touched:
 

@@ -10,7 +10,7 @@ page and another document disagree, this page and
 
 | Platform | Status |
 | --- | --- |
-| macOS on Apple silicon (arm64), recent major version | **Supported.** Development, CI (`macos-14`) and release builds target it. |
+| macOS on Apple silicon (arm64), recent major version | **Supported.** Development, CI (`macos-15`) and release builds target it. |
 | macOS on Intel | Not supported. The release build refuses it. |
 | Linux | Not supported. The service and test suite may run, but worker and check sandboxing rely on macOS `sandbox-exec`, so checks refuse to run. |
 | Windows | Not supported. |
