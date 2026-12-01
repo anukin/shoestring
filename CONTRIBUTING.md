@@ -79,7 +79,7 @@ It runs, in order: `mix format --check-formatted`,
 `mix compile --warnings-as-errors`, `mix terminal.check` and
 `mix chat_client.check` (`cargo fmt --check`, `clippy -D warnings`,
 `cargo test` for each native program), `mix test.partitioned` (the ExUnit
-suite as 16 partitions, 8 at a time), and the Node tests
+suite as 16 partitions, up to 8 at a time depending on available schedulers), and the Node tests
 (`mix gate_0a.node_test`, `mix ui.node_test`). CI runs the same gate on
 `macos-15`, then builds a production release.
 

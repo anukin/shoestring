@@ -6,7 +6,8 @@ defmodule Mix.Tasks.Test.Partitioned do
   `MIX_TEST_PARTITION`, at most `--jobs` at a time, so the synchronous
   database tests no longer run one file after another in a single VM. Each
   partition already gets its own state root and SQLite database
-  (`config/runtime.exs`).
+  (`config/runtime.exs`). By default the gate leaves one online scheduler
+  for the coordinator and subprocesses and runs between one and eight jobs.
 
   There are more partitions than jobs because a few test files take most of
   the time and hashing cannot spread them evenly: with small partitions a
@@ -26,14 +27,15 @@ defmodule Mix.Tasks.Test.Partitioned do
   use Mix.Task
 
   @default_partitions 16
-  @default_jobs 8
+  @max_default_jobs 8
   @count_keys ~w(doctests tests failures invalid skipped excluded)
 
   @impl Mix.Task
   def run(args) do
     {opts, _argv} = OptionParser.parse!(args, strict: [partitions: :integer, jobs: :integer])
     total = Keyword.get(opts, :partitions, @default_partitions)
-    jobs = Keyword.get(opts, :jobs, @default_jobs)
+    default_jobs = (System.schedulers_online() - 1) |> max(1) |> min(@max_default_jobs)
+    jobs = Keyword.get(opts, :jobs, default_jobs)
     if total < 1, do: Mix.raise("--partitions must be a positive integer")
     if jobs < 1, do: Mix.raise("--jobs must be a positive integer")
 
