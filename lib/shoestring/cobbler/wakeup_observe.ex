@@ -1,6 +1,6 @@
 defmodule Shoestring.Cobbler.WakeupObserve do
   @moduledoc """
-  Production fresh-snapshot probe for `Shoestring.Cobbler.WakeupWorker`
+  Observatory fresh-snapshot probe for `Shoestring.Cobbler.WakeupWorker`
   (loop-closure I4, P1; provider/scope binding W1).
 
   At wake time the worker must capacity re-probe through the real Observatory
@@ -35,11 +35,11 @@ defmodule Shoestring.Cobbler.WakeupObserve do
     worker retries the delivery later);
   - ledger/read crash → `{:error, :observation_unavailable}`.
 
-  Wired in `config/runtime.exs` for `:prod` only as the MFA tuple
+  Wired in `config/runtime.exs` for `:dev` and `:prod` as the MFA tuple
   `{__MODULE__, :observe, []}` (MFA survives config evaluation; a raw fun
   capture does not belong in config): `WakeupWorker` appends the
   run/decision-derived scoping map to the MFA args at perform time, so the
-  configured entry point is `observe/1`. Test and dev keep explicit
+  configured entry point is `observe/1`. Tests keep explicit
   `:observe` injection (arity 0 legacy or arity 1 scoped); the worker keeps
   its fail-closed `missing_observe_fun` default when nothing is configured.
   """

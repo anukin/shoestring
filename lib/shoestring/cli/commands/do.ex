@@ -25,8 +25,9 @@ defmodule Shoestring.CLI.Commands.Do do
   Requires a saved default agent (or `--agent`) whose Worker role names an
   explicit model, a planner (the agent's Claude Coordinator, or
   `config :shoestring, :planner`), and the service running against the same
-  state directory. Nothing runs before you approve, and Shoestring never
-  changes your repository: the result is a commit you fetch and merge.
+  state directory. The planner uses a provider to draft the plan. Worker
+  execution starts after approval, and Shoestring never changes your
+  repository: the result is a commit you fetch and merge.
   Interrupting this command leaves queued work running.
 
   The plan, questions and progress go to stderr. stdout carries the result
@@ -95,7 +96,7 @@ defmodule Shoestring.CLI.Commands.Do do
 
         {:declined, goal_id} ->
           context.shell.error(
-            "Not approved; nothing runs. The goal and draft stay recorded (#{goal_id})."
+            "Plan declined. The goal and draft stay recorded (#{goal_id}). Approval is required to start worker execution."
           )
 
           if opts[:json], do: Command.json(context, %{goal_id: goal_id, state: "declined"})

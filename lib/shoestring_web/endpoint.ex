@@ -78,4 +78,16 @@ defmodule ShoestringWeb.Endpoint do
   plug Plug.Head
   plug Plug.Session, @session_options
   plug ShoestringWeb.Router
+
+  # Wrap the endpoint pipeline so the Host check also runs before socket dispatch.
+  @impl Plug
+  def call(conn, opts) do
+    allowed_hosts = config(:allowed_hosts)
+
+    if is_nil(allowed_hosts) or conn.host in allowed_hosts do
+      super(conn, opts)
+    else
+      conn |> send_resp(403, "Forbidden") |> halt()
+    end
+  end
 end

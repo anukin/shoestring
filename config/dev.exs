@@ -14,12 +14,11 @@ config :shoestring, Shoestring.Repo,
 # to bundle .js and .css sources.
 config :shoestring, ShoestringWeb.Endpoint,
   # Binding to loopback ipv4 address prevents access from other machines.
-  # Change to `ip: {0, 0, 0, 0}` to allow access from other machines.
   http: [ip: {127, 0, 0, 1}, port: 4000],
-  check_origin: false,
+  check_origin: :conn,
+  allowed_hosts: ["localhost", "127.0.0.1", "::1", "[::1]"],
   code_reloader: true,
   debug_errors: true,
-  secret_key_base: "ol7rRQ9BqdFpiijd89gimwbYfve1vtN6hQm+H+a7JeKYmuQqxv1JDNPQPH38y5YC",
   watchers: []
 
 # ## SSL Support
