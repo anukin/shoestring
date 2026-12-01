@@ -73,9 +73,7 @@ defmodule Shoestring.Cobbler.HandoffProdObserverTest do
   @receiver_adapter "shoestring.harness.fake"
   @receiver_scope "account:fake"
 
-  # The production wiring, verbatim from the `:prod` block of
-  # `config/runtime.exs`. Asserted rather than restated so a drift in that
-  # file breaks this file too.
+  # All deliveries in this suite use the observer configured in production.
   @prod_observe {WakeupObserve, :observe, []}
 
   setup do
@@ -351,15 +349,9 @@ defmodule Shoestring.Cobbler.HandoffProdObserverTest do
     end
   end
 
-  test "config/runtime.exs still wires this exact MFA for :prod" do
-    # The tuple this file installs is only meaningful if production installs
-    # the same one. Read from the file so the two cannot drift apart.
-    runtime = File.read!(Path.join([File.cwd!(), "config", "runtime.exs"]))
-
-    assert runtime =~
-             "config :shoestring, :handoff_observe, {Shoestring.Cobbler.WakeupObserve, :observe, []}"
-
-    assert @prod_observe == {Shoestring.Cobbler.WakeupObserve, :observe, []}
+  test "production config selects the observer exercised by this suite" do
+    runtime = Config.Reader.read!("config/runtime.exs", env: :prod)
+    assert runtime[:shoestring][:handoff_observe] == @prod_observe
   end
 
   # ----------------------------------------------------------------------------
