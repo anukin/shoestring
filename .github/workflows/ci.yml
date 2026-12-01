@@ -4,6 +4,10 @@ on:
   push:
   pull_request:
 
+env:
+  OTP_VERSION: '28.3.1'
+  ELIXIR_VERSION: '1.19.5'
+
 jobs:
   checks:
     runs-on: macos-15
@@ -15,8 +19,8 @@ jobs:
       - name: Set up Erlang and Elixir
         uses: erlef/setup-beam@v1
         with:
-          otp-version: '28.3.1'
-          elixir-version: '1.19.5'
+          otp-version: ${{ env.OTP_VERSION }}
+          elixir-version: ${{ env.ELIXIR_VERSION }}
           version-type: strict
 
       - name: Prepare sandbox-readable toolchains
@@ -59,7 +63,53 @@ jobs:
         timeout-minutes: 20
         run: mix precommit < /dev/null
 
-      - name: Build production release
+  release:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Elixir and Mix archives
+        uses: erlef/setup-beam@v1
+        with:
+          otp-version: ${{ env.OTP_VERSION }}
+          elixir-version: ${{ env.ELIXIR_VERSION }}
+          version-type: strict
+
+      - name: Build release Erlang against Homebrew OpenSSL 3
+        timeout-minutes: 20
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: '1'
+          OTP_SOURCE_SHA256: faf7293df4aaf13ae297508597d3f758353b952dcc99dd88483993cd0548ea12
         run: |
-          MIX_ENV=prod mix assets.deploy
-          MIX_ENV=prod mix release
+          # setup-beam's macOS Erlang links OpenSSL statically. The release
+          # needs an Erlang that links the Homebrew runtime dependency.
+          brew install openssl@3
+          build_root="$(mktemp -d /private/tmp/shoestring-release-tools.XXXXXX)"
+          cd "$build_root"
+          archive="otp_src_$OTP_VERSION.tar.gz"
+          curl --fail --silent --show-error --location --max-time 90 \
+            --output "$archive" "https://github.com/erlang/otp/releases/download/OTP-$OTP_VERSION/$archive"
+          printf '%s  %s\n' "$OTP_SOURCE_SHA256" "$archive" | shasum -a 256 -c -
+          tar -xzf "$archive"
+          cd "otp_src_$OTP_VERSION"
+          ./configure --prefix="$build_root/otp" --enable-dynamic-ssl-lib \
+            --with-ssl="$(brew --prefix openssl@3)" --without-javac --without-odbc --without-wx
+          make -j"$(sysctl -n hw.logicalcpu)"
+          make install
+          printf '%s\n' "$build_root/otp/bin" >> "$GITHUB_PATH"
+
+      - name: Build and smoke-test the relocated production release
+        timeout-minutes: 10
+        run: |
+          release_dir="$(mktemp -d /private/tmp/shoestring-ci-release.XXXXXX)"
+          MIX_ENV=prod mix deps.get < /dev/null
+          MIX_ENV=prod mix release --path "$release_dir/build" < /dev/null
+          crypto_library="$(python3 -c 'import json, sys; print(json.load(sys.stdin)["openssl_library"])' < "$release_dir/build/manifest.json")"
+          echo "Release crypto links $crypto_library"
+          test "$crypto_library" = "$(brew --prefix openssl@3)/lib/libcrypto.3.dylib"
+          python3 tools/release/package.py "$release_dir/build" "$release_dir/package" < /dev/null
+          mkdir "$release_dir/relocated"
+          tar -xzf "$release_dir/package"/shoestring-*.tar.gz -C "$release_dir/relocated"
+          python3 tools/release/smoke.py "$release_dir/relocated" "$release_dir/state" < /dev/null
