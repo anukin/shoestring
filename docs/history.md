@@ -28,6 +28,7 @@ them describes the project on that date, not today. For what works now, see
 | 16 | Teams and agents, sandbox permissions and asks, lessons, chained and batched dispatches | [coordinator guide](coordinator.md#teams-and-agents-iteration-16) |
 | 17 | The Sessions page | [coordinator guide](coordinator.md#the-sessions-page-iteration-17) |
 | 18 | Separate IMPLEMENT dispatches side by side | [coordinator guide](coordinator.md#tasks-side-by-side-iteration-16-c2) |
+| 21 | Swarms: coordinator rounds of scouts, builders and review (A); a durable board and `shoestring swarm` proposed (B, C) | [plan](../plans/milestones/21-swarms.md), [coordinator guide](coordinator.md#swarms-iteration-21-a) |
 
 Evidence records follow the labelling and fixture conventions described in
 each directory's `README.md` (for example `VERIFIED` requires command output

@@ -55,6 +55,7 @@ plans/milestones/*
 !/plans/milestones/07-multi-elf.md
 !/plans/milestones/07a-cli-work-loop.md
 !/plans/milestones/14-coordinator-orchestration.md
+!/plans/milestones/21-swarms.md
 !/plans/milestones/configuration-and-usage-ui.md
 !/plans/mockups/
 /plans/mockups/*

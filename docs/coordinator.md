@@ -479,6 +479,35 @@ EXTERNAL (`after`); it is never part of a batch. Shoestring records your
 checkout's `HEAD` and status before the work starts and at completion, and
 reports a change: it cannot prevent an outside program from touching it.
 
+### Swarms (iteration 21 A)
+
+A swarm is several workers on one job, in rounds. Ask the coordinator for
+one ("run this as a swarm"), or let it choose one for a job too wide for a
+single worker. Its instructions (`priv/coordinator/conversation.md`,
+`instructions.md`) give it the rounds:
+
+1. **Scout:** two to four EXPLOREs at once, each with its own angle on the
+   goal, within the grant's parallel limit.
+2. **Gather:** the coordinator reads every report and merges the findings,
+   each citing file and line.
+3. **Plan with you:** it shows you the findings and the round's tasks, and
+   dispatches no IMPLEMENT until you say go. It asks again every round.
+4. **Build:** one batch IMPLEMENT on separate files (with `after` where one
+   task needs another), each brief carrying the findings it needs under
+   "Findings from other workers", as facts to check.
+5. **Review:** a reviewer from another vendor, on the batch or its merged
+   commit.
+6. **Next round or stop:** what the round left (failed checks, blocking
+   findings, follow-ups) starts the next one; the swarm stops when the checks
+   pass with nothing left, the grant runs out, or you say so.
+
+Workers still never see each other's reports: the coordinator carries the
+findings from one round's briefs to the next. Every scout, builder and
+reviewer is an ordinary dispatch and counts against the grant. A durable
+board that workers post to, and a `shoestring swarm` command that runs the
+rounds without a coordinator conversation, are proposed in
+[iteration 21](../plans/milestones/21-swarms.md) and not built yet.
+
 ## 3. Wait and inspect
 
 ```sh
