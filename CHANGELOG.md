@@ -13,6 +13,13 @@ is summarised by iteration in [docs/history.md](docs/history.md).
 
 ### Added
 
+- Swarms, first step: the coordinator's instructions now describe running
+  a job as rounds of EXPLORE scouts, a plan the person approves each round, a
+  batch IMPLEMENT whose briefs carry the scouts' findings, and cross-vendor
+  review, until the checks pass with nothing left. See
+  [the coordinator guide](docs/coordinator.md#swarms-iteration-21-a). A durable
+  board and a `shoestring swarm` command are proposed in
+  [iteration 21](plans/milestones/21-swarms.md).
 - A decision's own pane, `/decisions/<id>`: the question and the candidates,
   nothing else. Once chosen, if the plan's next task waits for the person's
   OK (its provider's usage could not be read) the pane offers that one
