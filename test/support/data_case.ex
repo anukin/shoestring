@@ -36,9 +36,26 @@ defmodule Shoestring.DataCase do
   Sets up the sandbox based on the test tags.
   """
   def setup_sandbox(tags) do
-    pid = Ecto.Adapters.SQL.Sandbox.start_owner!(Shoestring.Repo, shared: not tags[:async])
+    pid =
+      Ecto.Adapters.SQL.Sandbox.start_owner!(Shoestring.Repo,
+        shared: not tags[:async],
+        ownership_timeout: ownership_timeout(tags)
+      )
+
     on_exit(fn -> Ecto.Adapters.SQL.Sandbox.stop_owner(pid) end)
   end
+
+  # The sandbox ends a test's ownership after two minutes by default, so a
+  # test tagged with a longer `timeout` would lose its connection partway
+  # through on a slower machine. It keeps the connection as long as its tag.
+  @default_ownership_timeout 120_000
+
+  defp ownership_timeout(%{timeout: :infinity}), do: :infinity
+
+  defp ownership_timeout(%{timeout: ms}) when is_integer(ms),
+    do: max(ms, @default_ownership_timeout)
+
+  defp ownership_timeout(_tags), do: @default_ownership_timeout
 
   @doc """
   A helper that transforms changeset errors into a map of messages.
